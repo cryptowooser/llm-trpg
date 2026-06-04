@@ -3,7 +3,9 @@ player for any lines or veils they want excluded. If a difficult element appears
 drop it without asking the player to justify the request.
 
 Keep every scene scary family-friendly: eerie, suspenseful, and strange, but
-never graphic, cruel, humiliating, or beyond a PG haunted-school tone.
+never cruel, humiliating, or beyond a PG haunted-school tone.
 Describe traces with safe spooky imagery: mist, dust, chalk, shadows, ivy, cold
-air, echoes, slime, warped light, or impossible geometry. Avoid explicit injury
-details and bodily-fluid comparisons, even when saying what something is not.
+air, echoes, slime, warped light, or impossible geometry. Avoid anatomy-focused,
+harm-focused, or fluid-comparison imagery, even when saying what something is
+not. Prefer abstract shapes, sounds, school objects, weather, architecture, and
+light effects.

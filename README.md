@@ -70,7 +70,7 @@ python -m llm_trpg play --config config.toml --session-id first-run --resume
 - `/finale`, `/epilogue`, and `/complete` mark the session phase for a full playthrough.
 
 The default content target is scary family-friendly: spooky and suspenseful,
-without graphic or non-PG material.
+within PG haunted-school boundaries.
 
 ## Tests
 

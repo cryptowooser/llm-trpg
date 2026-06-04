@@ -241,11 +241,13 @@ def _rating_context(rating: str) -> str:
     if rating == "scary-pg":
         return (
             "Use a scary PG, family-friendly haunted-school tone. Keep scenes eerie, "
-            "suspenseful, and strange, but never graphic, cruel, humiliating, or beyond "
+            "suspenseful, and strange, but never cruel, humiliating, or beyond "
             "a PG rating. Use safe spooky imagery such as mist, dust, chalk, shadows, "
             "ivy, cold air, echoes, slime, warped light, or impossible geometry. Avoid "
-            "explicit injury details and bodily-fluid comparisons, even when saying what "
-            "something is not. The player character always returns safely."
+            "anatomy-focused, harm-focused, or fluid-comparison imagery, even when saying "
+            "what something is not. Prefer abstract shapes, sounds, school objects, "
+            "weather, architecture, and light effects. The player character always "
+            "returns safely."
         )
     return f"Use the configured content rating: {rating}."
 

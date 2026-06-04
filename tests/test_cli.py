@@ -158,7 +158,7 @@ class CliTests(unittest.TestCase):
 
         self.assertIn("scary PG", context)
         self.assertIn("family-friendly", context)
-        self.assertIn("never graphic", context)
+        self.assertIn("safe spooky imagery", context)
 
 
 if __name__ == "__main__":
