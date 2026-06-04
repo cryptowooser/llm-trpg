@@ -1,0 +1,14 @@
+[openai]
+host = "127.0.0.1"
+port = 8000
+# model = "optional-model-id"
+timeout = 60.0
+temperature = 0.7
+
+[game]
+rules_csv = "kyukyu_kosha_en_jp_by_section.csv"
+save_dir = "saves"
+prompts_dir = "prompts"
+language = "en"
+safety_filter = true
+auto_save = true
