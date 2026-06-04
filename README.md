@@ -67,7 +67,12 @@ python -m llm_trpg play --config config.toml --session-id first-run --resume
 - `/categories` lists available Danger Keyword categories.
 - `/draw random` picks an available category, rolls a d6, and records one code-owned Danger Keyword.
 - `/draw <category>` rolls a d6 against a specific category.
+- `/speculate <text>` records the current player's Speculation for the active Danger Keyword.
 - `/finale`, `/epilogue`, and `/complete` mark the session phase for a full playthrough.
+
+Rules commands that change the scene, such as `/roll`, `/draw`, `/speculate`,
+`/finale`, and `/epilogue`, automatically ask the GM model for the next response
+using the updated session state.
 
 The default content target is scary family-friendly: spooky and suspenseful,
 within PG haunted-school boundaries.

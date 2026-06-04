@@ -46,6 +46,38 @@ class StateAndGameTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "three Danger Keywords"):
             engine.draw_danger_keyword("List: Danger Keywords - Building")
 
+    def test_records_speculation_on_current_danger_keyword(self):
+        rules = RuleBook.from_csv(RULES_PATH)
+        state = SessionState.new(session_id="abc", model="first-model")
+        engine = GameEngine(rules, state, rng=random.Random(1))
+
+        engine.draw_danger_keyword("List: Danger Keywords - Japanese Ghost Stories")
+        engine.record_speculation("The music is a message route through the hallway.")
+
+        self.assertEqual(
+            state.danger_turns[0].speculation,
+            "The music is a message route through the hallway.",
+        )
+        self.assertEqual(state.phase, "danger_keywords")
+
+    def test_record_speculation_strips_redundant_speculation_prefix(self):
+        rules = RuleBook.from_csv(RULES_PATH)
+        state = SessionState.new(session_id="abc", model="first-model")
+        engine = GameEngine(rules, state, rng=random.Random(1))
+
+        engine.draw_danger_keyword("List: Danger Keywords - Japanese Ghost Stories")
+        engine.record_speculation("Speculation 1: The bell is answering the old timetable.")
+
+        self.assertEqual(state.danger_turns[0].speculation, "The bell is answering the old timetable.")
+
+    def test_cannot_record_speculation_before_danger_keyword(self):
+        rules = RuleBook.from_csv(RULES_PATH)
+        state = SessionState.new(session_id="abc", model="first-model")
+        engine = GameEngine(rules, state, rng=random.Random(1))
+
+        with self.assertRaisesRegex(RuntimeError, "No active Danger Keyword"):
+            engine.record_speculation("The mist is following the bell schedule.")
+
     def test_unknown_danger_keyword_category_is_unavailable(self):
         rules = RuleBook.from_csv(RULES_PATH)
         state = SessionState.new(session_id="abc", model="first-model", safety_filter=False)
@@ -82,6 +114,20 @@ class StateAndGameTests(unittest.TestCase):
         self.assertIn(turn.category, engine.available_danger_keyword_categories())
         self.assertEqual(len(state.danger_turns), 3)
         self.assertEqual(state.phase, "finale_ready")
+
+    def test_random_danger_keywords_do_not_repeat_exact_keywords_when_alternatives_exist(self):
+        rules = RuleBook.from_csv(RULES_PATH)
+        state = SessionState.new(session_id="abc", model="first-model", safety_filter=True)
+        engine = GameEngine(rules, state, rng=random.Random(1101))
+
+        engine.roll_hidden_circumstance()
+        engine.roll_old_school_exterior()
+        engine.roll_old_school_history()
+        for _ in range(3):
+            engine.draw_random_danger_keyword()
+
+        keywords = [turn.keyword for turn in state.danger_turns]
+        self.assertEqual(len(keywords), len(set(keywords)))
 
 
 if __name__ == "__main__":

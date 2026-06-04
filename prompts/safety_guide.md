@@ -9,3 +9,7 @@ air, echoes, slime, warped light, or impossible geometry. Avoid anatomy-focused,
 harm-focused, or fluid-comparison imagery, even when saying what something is
 not. Prefer abstract shapes, sounds, school objects, weather, architecture, and
 light effects.
+
+Avoid oily, viscous, metallic-smell, old-penny, injury, or impact language.
+If a trace needs texture, use safe school or weather imagery such as chalk dust,
+paper fibers, cold mist, warped light, rainwater, or scuffed floorboards.

@@ -23,6 +23,7 @@ class DangerTurn:
     category: str
     die_roll: int
     keyword: str
+    speculation: str | None = None
 
 
 @dataclass
