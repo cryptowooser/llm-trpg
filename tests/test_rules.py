@@ -11,7 +11,7 @@ class RuleBookTests(unittest.TestCase):
     def test_loads_bom_csv_and_groups_sections(self):
         rules = RuleBook.from_csv(RULES_PATH)
 
-        self.assertEqual(len(rules.entries), 253)
+        self.assertEqual(len(rules.entries), 246)
         self.assertIn("Chapter 2: Into the Old School Building", rules.section_titles())
         self.assertEqual(
             rules.section("List: Hidden Circumstances").table_rows[0].text,
@@ -26,15 +26,20 @@ class RuleBookTests(unittest.TestCase):
         self.assertIn("From here on, the game proceeds", context)
         self.assertNotIn("ここから先", context)
 
-    def test_safety_filtered_danger_lists_exclude_little_sexy_category(self):
+    def test_gamebook_uses_approved_family_friendly_danger_keyword_categories(self):
         rules = RuleBook.from_csv(RULES_PATH)
 
-        filtered = rules.danger_keyword_sections(safety_filter=True)
-        full = rules.danger_keyword_sections(safety_filter=False)
+        expected = [
+            "List: Danger Keywords - Japanese Ghost Stories",
+            "List: Danger Keywords - Overseas Ghost Stories",
+            "List: Danger Keywords - Real-Deal Anomalies",
+            "List: Danger Keywords - Something Strange",
+            "List: Danger Keywords - Building",
+            "List: Danger Keywords - Original",
+        ]
 
-        self.assertNotIn("List: Danger Keywords - A Little Sexy", filtered)
-        self.assertIn("List: Danger Keywords - A Little Sexy", full)
-        self.assertIn("List: Danger Keywords - Japanese Ghost Stories", filtered)
+        self.assertEqual(rules.danger_keyword_sections(safety_filter=True), expected)
+        self.assertEqual(rules.danger_keyword_sections(safety_filter=False), expected)
 
 
 if __name__ == "__main__":

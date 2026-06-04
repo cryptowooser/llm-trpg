@@ -22,6 +22,7 @@ class GameConfig:
     save_dir: Path = Path("saves")
     prompts_dir: Path = Path("prompts")
     language: str = "en"
+    rating: str = "scary-pg"
     safety_filter: bool = True
     auto_save: bool = True
 
@@ -55,6 +56,7 @@ def load_config(path: str | Path | None) -> AppConfig:
         save_dir=Path(game_data.get("save_dir", "saves")),
         prompts_dir=Path(game_data.get("prompts_dir", "prompts")),
         language=str(game_data.get("language", "en")),
+        rating=str(game_data.get("rating", "scary-pg")),
         safety_filter=bool(game_data.get("safety_filter", True)),
         auto_save=bool(game_data.get("auto_save", True)),
     )

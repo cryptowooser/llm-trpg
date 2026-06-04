@@ -2,5 +2,8 @@ Run in English and treat difficult elements seriously. During setup, ask the
 player for any lines or veils they want excluded. If a difficult element appears,
 drop it without asking the player to justify the request.
 
-By default, do not introduce sexualized prompts or pressure the player toward
-romantic, erotic, or humiliating content.
+Keep every scene scary family-friendly: eerie, suspenseful, and strange, but
+never graphic, cruel, humiliating, or beyond a PG haunted-school tone.
+Describe traces with safe spooky imagery: mist, dust, chalk, shadows, ivy, cold
+air, echoes, slime, warped light, or impossible geometry. Avoid explicit injury
+details and bodily-fluid comparisons, even when saying what something is not.

@@ -68,7 +68,7 @@ def _play(args, *, input_stream, output_stream) -> int:
         print(f"Started session {state.session_id} using model: {model}", file=output_stream)
         welcome = client.chat(
             model=model,
-            messages=_opening_messages(prompts, rules),
+            messages=_opening_messages(prompts, rules, rating=config.game.rating),
             temperature=config.openai.temperature,
         )
         state.record("assistant", welcome)
@@ -93,7 +93,7 @@ def _play(args, *, input_stream, output_stream) -> int:
             continue
         if line == "/help":
             print(
-                "Commands: /save, /quit, /state, /lines, /line <text>, /categories, /draw <category>, /help",
+                "Commands: /save, /quit, /state, /lines, /line <text>, /roll hidden|exterior|history, /categories, /draw random|<category>, /finale, /epilogue, /complete, /help",
                 file=output_stream,
             )
             continue
@@ -115,10 +115,42 @@ def _play(args, *, input_stream, output_stream) -> int:
             categories = "\n".join(engine.available_danger_keyword_categories())
             print(categories, file=output_stream)
             continue
+        if line == "/finale":
+            state.phase = "finale"
+            state.record("system", "Final Chapter started. Synthesize all Speculations into one scary PG phenomenon.")
+            _autosave(config.game.auto_save, state, session_path)
+            print("Final Chapter started", file=output_stream)
+            continue
+        if line == "/epilogue":
+            state.phase = "epilogue"
+            state.record("system", "Epilogue started. Return safely and introduce the Eighth Seven Mystery rumor.")
+            _autosave(config.game.auto_save, state, session_path)
+            print("Epilogue started", file=output_stream)
+            continue
+        if line == "/complete":
+            state.phase = "complete"
+            state.record("system", "Session marked complete.")
+            _autosave(config.game.auto_save, state, session_path)
+            print("Session marked complete", file=output_stream)
+            continue
+        if line.startswith("/roll "):
+            table_name = line.removeprefix("/roll ").strip()
+            try:
+                roll = _roll_named_table(engine, table_name)
+            except ValueError as exc:
+                print(str(exc), file=output_stream)
+                continue
+            state.record("system", _table_roll_summary(roll))
+            _autosave(config.game.auto_save, state, session_path)
+            print(_table_roll_summary(roll), file=output_stream)
+            continue
         if line.startswith("/draw "):
             category = line.removeprefix("/draw ").strip()
             try:
-                turn = engine.draw_danger_keyword(category)
+                if category == "random":
+                    turn = engine.draw_random_danger_keyword()
+                else:
+                    turn = engine.draw_danger_keyword(category)
             except (RuntimeError, ValueError) as exc:
                 print(f"Cannot draw Danger Keyword: {exc}", file=output_stream)
                 continue
@@ -136,7 +168,7 @@ def _play(args, *, input_stream, output_stream) -> int:
         state.record("user", line)
         reply = client.chat(
             model=model,
-            messages=_conversation_messages(prompts, rules, state),
+            messages=_conversation_messages(prompts, rules, state, rating=config.game.rating),
             temperature=config.openai.temperature,
         )
         state.record("assistant", reply)
@@ -147,8 +179,8 @@ def _play(args, *, input_stream, output_stream) -> int:
     return 0
 
 
-def _opening_messages(prompts: PromptBook, rules: RuleBook) -> list[dict[str, str]]:
-    system = _system_context(prompts, rules)
+def _opening_messages(prompts: PromptBook, rules: RuleBook, *, rating: str = "scary-pg") -> list[dict[str, str]]:
+    system = _system_context(prompts, rules, rating=rating)
     return [
         {"role": "system", "content": system},
         {
@@ -166,21 +198,31 @@ def _conversation_messages(
     prompts: PromptBook,
     rules: RuleBook,
     state: SessionState,
+    *,
+    rating: str = "scary-pg",
 ) -> list[dict[str, str]]:
-    messages = [{"role": "system", "content": _system_context(prompts, rules)}]
+    messages = [{"role": "system", "content": _system_context(prompts, rules, rating=rating)}]
     for entry in state.transcript[-12:]:
         role = entry.role if entry.role in {"user", "assistant", "system"} else "user"
         messages.append({"role": role, "content": entry.content})
     return messages
 
 
-def _system_context(prompts: PromptBook, rules: RuleBook) -> str:
+def _system_context(prompts: PromptBook, rules: RuleBook, *, rating: str = "scary-pg") -> str:
     role_names = [
         name
-        for name in ["core_gm", "rules_arbiter", "safety_guide", "phase_setup"]
+        for name in [
+            "core_gm",
+            "rules_arbiter",
+            "safety_guide",
+            "phase_setup",
+            "phase_exploration",
+            "finale_synthesizer",
+        ]
         if name in prompts.prompts
     ]
     prompt_context = prompts.combine(role_names) if role_names else ""
+    rating_context = _rating_context(rating)
     rule_context = rules.english_context(
         [
             "Things to Prepare",
@@ -192,12 +234,39 @@ def _system_context(prompts: PromptBook, rules: RuleBook) -> str:
             "Welcome Back! - Or, the Eighth Seven Mystery",
         ]
     )
-    return f"{prompt_context}\n\n# English rules excerpt\n{rule_context}".strip()
+    return f"{prompt_context}\n\n# Content rating\n{rating_context}\n\n# English rules excerpt\n{rule_context}".strip()
+
+
+def _rating_context(rating: str) -> str:
+    if rating == "scary-pg":
+        return (
+            "Use a scary PG, family-friendly haunted-school tone. Keep scenes eerie, "
+            "suspenseful, and strange, but never graphic, cruel, humiliating, or beyond "
+            "a PG rating. Use safe spooky imagery such as mist, dust, chalk, shadows, "
+            "ivy, cold air, echoes, slime, warped light, or impossible geometry. Avoid "
+            "explicit injury details and bodily-fluid comparisons, even when saying what "
+            "something is not. The player character always returns safely."
+        )
+    return f"Use the configured content rating: {rating}."
 
 
 def _autosave(enabled: bool, state: SessionState, session_path: Path) -> None:
     if enabled:
         save_session(state, session_path)
+
+
+def _roll_named_table(engine: GameEngine, table_name: str):
+    if table_name == "hidden":
+        return engine.roll_hidden_circumstance()
+    if table_name == "exterior":
+        return engine.roll_old_school_exterior()
+    if table_name == "history":
+        return engine.roll_old_school_history()
+    raise ValueError("Usage: /roll hidden|exterior|history")
+
+
+def _table_roll_summary(roll) -> str:
+    return f"{roll.label} d6={roll.die_roll}: {roll.result}"
 
 
 def _state_summary(state: SessionState) -> str:

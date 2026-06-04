@@ -61,11 +61,16 @@ python -m llm_trpg play --config config.toml --session-id first-run --resume
 - `/state` prints phase/model/Danger Keyword progress.
 - `/lines` lists recorded difficult elements.
 - `/line <text>` records a difficult element to avoid.
+- `/roll hidden` rolls and records the character's Hidden Circumstance.
+- `/roll exterior` rolls and records the old school building exterior.
+- `/roll history` rolls and records the old school building history.
 - `/categories` lists available Danger Keyword categories.
-- `/draw <category>` rolls a d6 and records one code-owned Danger Keyword.
+- `/draw random` picks an available category, rolls a d6, and records one code-owned Danger Keyword.
+- `/draw <category>` rolls a d6 against a specific category.
+- `/finale`, `/epilogue`, and `/complete` mark the session phase for a full playthrough.
 
-With the default safety filter, `List: Danger Keywords - A Little Sexy` is not
-available.
+The default content target is scary family-friendly: spooky and suspenseful,
+without graphic or non-PG material.
 
 ## Tests
 

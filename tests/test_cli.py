@@ -104,8 +104,14 @@ class CliTests(unittest.TestCase):
                 "\n".join(
                     [
                         "/line camel crickets",
+                        "/roll hidden",
+                        "/roll exterior",
+                        "/roll history",
                         "/categories",
-                        "/draw List: Danger Keywords - Japanese Ghost Stories",
+                        "/draw random",
+                        "/finale",
+                        "/epilogue",
+                        "/complete",
                         "/state",
                         "/quit",
                         "",
@@ -124,11 +130,35 @@ class CliTests(unittest.TestCase):
             output = stdout.getvalue()
             self.assertEqual(exit_code, 0)
             self.assertIn("Safety line added: camel crickets", output)
+            self.assertIn("Hidden Circumstance", output)
+            self.assertIn("Old School Exterior", output)
+            self.assertIn("Old School History", output)
             self.assertIn("List: Danger Keywords - Japanese Ghost Stories", output)
             self.assertIn("Danger Keyword 1/3", output)
-            self.assertIn("danger_keywords=1/3", output)
+            self.assertIn("Final Chapter started", output)
+            self.assertIn("Epilogue started", output)
+            self.assertIn("Session marked complete", output)
+            self.assertIn("phase=complete", output)
             self.assertEqual(payload["safety_lines"], ["camel crickets"])
+            self.assertIsNotNone(payload["hidden_circumstance"])
+            self.assertIsNotNone(payload["old_school_exterior"])
+            self.assertIsNotNone(payload["old_school_history"])
             self.assertEqual(len(payload["danger_turns"]), 1)
+            self.assertEqual(payload["phase"], "complete")
+
+    def test_system_prompt_locks_scary_pg_rating(self):
+        from llm_trpg.cli import _system_context
+        from llm_trpg.prompts import PromptBook
+        from llm_trpg.rules import RuleBook
+
+        rules = RuleBook.from_csv("kyukyu_kosha_en_jp_by_section.csv")
+        prompts = PromptBook.from_dir("prompts")
+
+        context = _system_context(prompts, rules, rating="scary-pg")
+
+        self.assertIn("scary PG", context)
+        self.assertIn("family-friendly", context)
+        self.assertIn("never graphic", context)
 
 
 if __name__ == "__main__":

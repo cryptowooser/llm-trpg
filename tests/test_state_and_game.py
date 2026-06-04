@@ -46,13 +46,42 @@ class StateAndGameTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "three Danger Keywords"):
             engine.draw_danger_keyword("List: Danger Keywords - Building")
 
-    def test_safety_filter_blocks_little_sexy_keyword_category(self):
+    def test_unknown_danger_keyword_category_is_unavailable(self):
         rules = RuleBook.from_csv(RULES_PATH)
-        state = SessionState.new(session_id="abc", model="first-model", safety_filter=True)
+        state = SessionState.new(session_id="abc", model="first-model", safety_filter=False)
         engine = GameEngine(rules, state, rng=random.Random(1))
 
-        with self.assertRaisesRegex(ValueError, "blocked by the safety filter"):
-            engine.draw_danger_keyword("List: Danger Keywords - A Little Sexy")
+        with self.assertRaisesRegex(ValueError, "not an available Danger Keyword category"):
+            engine.draw_danger_keyword("List: Danger Keywords - Moonlit Rooftop")
+
+    def test_rolls_setup_tables_locally_and_records_state(self):
+        rules = RuleBook.from_csv(RULES_PATH)
+        state = SessionState.new(session_id="abc", model="first-model")
+        engine = GameEngine(rules, state, rng=random.Random(1))
+
+        hidden = engine.roll_hidden_circumstance()
+        exterior = engine.roll_old_school_exterior()
+        history = engine.roll_old_school_history()
+
+        self.assertEqual(hidden.die_roll, 2)
+        self.assertEqual(exterior.die_roll, 5)
+        self.assertEqual(history.die_roll, 1)
+        self.assertEqual(state.hidden_circumstance, hidden.result)
+        self.assertEqual(state.old_school_exterior, exterior.result)
+        self.assertEqual(state.old_school_history, history.result)
+        self.assertEqual(state.phase, "school_ready")
+
+    def test_random_danger_keyword_category_stays_within_available_categories(self):
+        rules = RuleBook.from_csv(RULES_PATH)
+        state = SessionState.new(session_id="abc", model="first-model", safety_filter=True)
+        engine = GameEngine(rules, state, rng=random.Random(3))
+
+        for _ in range(3):
+            turn = engine.draw_random_danger_keyword()
+
+        self.assertIn(turn.category, engine.available_danger_keyword_categories())
+        self.assertEqual(len(state.danger_turns), 3)
+        self.assertEqual(state.phase, "finale_ready")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Iterable
 
 
-BLOCKED_DANGER_SECTIONS = {"List: Danger Keywords - A Little Sexy"}
+BLOCKED_DANGER_SECTIONS: set[str] = set()
 
 
 @dataclass(frozen=True)

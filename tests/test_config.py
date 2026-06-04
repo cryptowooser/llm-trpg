@@ -13,6 +13,7 @@ class ConfigTests(unittest.TestCase):
         self.assertIsNone(config.openai.model)
         self.assertEqual(config.game.language, "en")
         self.assertTrue(config.game.safety_filter)
+        self.assertEqual(config.game.rating, "scary-pg")
         self.assertTrue(config.game.auto_save)
 
     def test_toml_can_override_port_model_and_paths(self):

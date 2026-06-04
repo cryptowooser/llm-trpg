@@ -10,5 +10,6 @@ rules_csv = "kyukyu_kosha_en_jp_by_section.csv"
 save_dir = "saves"
 prompts_dir = "prompts"
 language = "en"
+rating = "scary-pg"
 safety_filter = true
 auto_save = true
